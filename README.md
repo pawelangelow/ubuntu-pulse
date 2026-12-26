@@ -44,7 +44,7 @@ Useful commands:
 
 ```bash
 pm2 logs ubuntu-pulse               # one summary line per sample
-pm2 delete ubuntu-pulse && pm2 start ecosystem.config.cjs && pm2 save   # apply ecosystem.config.cjs changes
+pm2 delete ubuntu-pulse && pm2 start ecosystem.config.cjs && pm2 save   # apply .env changes
 ```
 
 Why pm2 and not Docker: the agent needs to see the host's battery, logins,
@@ -53,14 +53,26 @@ for no real gain.
 
 ## Configuration
 
-Set these as environment variables (see `ecosystem.config.cjs`):
+`ecosystem.config.cjs` holds the defaults. To change settings on a machine, put
+overrides in a `.env` file next to it. The file is gitignored, so `git pull`
+never conflicts with it. Start from the example:
+
+```bash
+cp .env.example .env     # then uncomment and edit the lines you need
+pm2 delete ubuntu-pulse && pm2 start ecosystem.config.cjs && pm2 save
+```
+
+`pm2 restart --update-env` takes variables from your shell, not from the
+config file, so use delete + start after editing `.env`.
+
+Available settings:
 
 | Variable           | Default     | Meaning |
 |--------------------|-------------|---------|
 | `INTERVAL_SECONDS` | `60`        | Seconds between samples |
 | `DATA_DIR`         | `./data`    | Where daily `samples-YYYY-MM-DD.jsonl` files are written (UTC dates) |
 | `RETENTION_DAYS`   | `30`        | Days of files to keep; older files are deleted |
-| `HOST`             | `127.0.0.1` | HTTP bind address (use `0.0.0.0` to reach it from the LAN) |
+| `HOST`             | `0.0.0.0`   | HTTP bind address. Without pm2 the default is `127.0.0.1` (this machine only) |
 | `PORT`             | `9123`      | HTTP port |
 | `SSH_PORT`         | `22`        | Port counted for SSH TCP connections |
 | `DOCKER_SUDO`      | `0`         | `1` = run `docker ps` through `sudo -n` (see [Docker access](#docker-access)) |
@@ -84,7 +96,7 @@ rm /tmp/ubuntu-pulse.sudoers
 sudo -k; sudo -n docker ps -a --format json   # must print JSON without asking for a password
 ```
 
-Then set `DOCKER_SUDO: 1` in `ecosystem.config.cjs` and run
+Then add `DOCKER_SUDO=1` to `.env` and run
 `pm2 delete ubuntu-pulse && pm2 start ecosystem.config.cjs && pm2 save`.
 
 **B. The `docker` group.** Run `sudo usermod -aG docker $USER`, log out and
