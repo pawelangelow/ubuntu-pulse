@@ -74,6 +74,7 @@ devices on your LAN or Tailscale network (`http://<server-ip>:9123/`).
 **Do not port-forward it to the internet.** It exposes usernames, SSH source
 IPs, container names and similar details, with no login and no HTTPS.
 
+- `GET /`: a status page for phone or desktop browsers. It refreshes every 30 s, follows the system light/dark mode, and shows alerts (on battery, disk nearly full, failed services, reboot required, unhealthy containers)
 - `GET /health`: `{ ok, lastSampleAt }`
 - `GET /api/latest?fields=cpu,battery`: the latest sample, optionally only the listed sections
 - `GET /api/history?hours=24&fields=memory`: samples from the last N hours (max 744)

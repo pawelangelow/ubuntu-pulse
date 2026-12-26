@@ -1,4 +1,7 @@
 import http from 'node:http';
+import { readFileSync } from 'node:fs';
+
+const indexHtml = readFileSync(new URL('./public/index.html', import.meta.url));
 
 const MAX_HOURS = 24 * 31;
 
@@ -24,6 +27,11 @@ export function createServer(storage) {
 
     try {
       switch (url.pathname) {
+        case '/':
+        case '/index.html':
+          res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+          return res.end(indexHtml);
+
         case '/health':
           return send(res, 200, { ok: true, lastSampleAt: storage.latest?.ts ?? null });
 
@@ -42,7 +50,7 @@ export function createServer(storage) {
         }
 
         default:
-          return send(res, 404, { error: 'not found', endpoints: ['/health', '/api/latest', '/api/history?hours=24&fields=cpu,memory'] });
+          return send(res, 404, { error: 'not found', endpoints: ['/', '/health', '/api/latest', '/api/history?hours=24&fields=cpu,memory'] });
       }
     } catch (err) {
       console.error('[server] request failed:', err);
