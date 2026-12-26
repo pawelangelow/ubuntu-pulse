@@ -1,5 +1,6 @@
 import { collectSystem } from './collectors/system.js';
 import { collectCpu } from './collectors/cpu.js';
+import { collectMemory } from './collectors/memory.js';
 
 /**
  * Each collector is isolated: one failing never prevents the others from reporting.
@@ -7,6 +8,7 @@ import { collectCpu } from './collectors/cpu.js';
 const collectors = {
   system: collectSystem,
   cpu: collectCpu,
+  memory: collectMemory,
 };
 
 export async function collectAll() {
