@@ -44,7 +44,7 @@ Useful commands:
 
 ```bash
 pm2 logs ubuntu-pulse               # one summary line per sample
-pm2 restart ubuntu-pulse --update-env
+pm2 delete ubuntu-pulse && pm2 start ecosystem.config.cjs && pm2 save   # apply ecosystem.config.cjs changes
 ```
 
 Why pm2 and not Docker: the agent needs to see the host's battery, logins,
@@ -85,7 +85,7 @@ sudo -k; sudo -n docker ps -a --format json   # must print JSON without asking f
 ```
 
 Then set `DOCKER_SUDO: 1` in `ecosystem.config.cjs` and run
-`pm2 restart ubuntu-pulse --update-env`.
+`pm2 delete ubuntu-pulse && pm2 start ecosystem.config.cjs && pm2 save`.
 
 **B. The `docker` group.** Run `sudo usermod -aG docker $USER`, log out and
 back in, then run `pm2 kill && pm2 start ecosystem.config.cjs` so pm2 picks up
