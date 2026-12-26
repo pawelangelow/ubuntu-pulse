@@ -68,9 +68,11 @@ At the default 60 s interval, one sample is roughly 2–4 KB, so about 5 MB per 
 
 ## HTTP API
 
-The API has no authentication and binds to localhost by default. To reach it
-from elsewhere, use an SSH tunnel (`ssh -L 9123:localhost:9123 server`)
-rather than exposing it on the network.
+The API has no authentication. Without configuration it binds to `127.0.0.1`,
+but `ecosystem.config.cjs` sets `HOST=0.0.0.0` so you can open it from other
+devices on your LAN or Tailscale network (`http://<server-ip>:9123/`).
+**Do not port-forward it to the internet.** It exposes usernames, SSH source
+IPs, container names and similar details, with no login and no HTTPS.
 
 - `GET /health`: `{ ok, lastSampleAt }`
 - `GET /api/latest?fields=cpu,battery`: the latest sample, optionally only the listed sections

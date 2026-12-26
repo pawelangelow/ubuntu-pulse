@@ -16,7 +16,7 @@ module.exports = {
         INTERVAL_SECONDS: 60,
         DATA_DIR: './data',
         RETENTION_DAYS: 30,
-        HOST: '127.0.0.1',
+        HOST: '0.0.0.0', // reachable from the LAN / Tailscale; do not port-forward this
         PORT: 9123,
       },
     },
