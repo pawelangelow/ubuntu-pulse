@@ -76,12 +76,12 @@ the read-only command the collector needs, without a password:
 
 ```bash
 command -v docker        # usually /usr/bin/docker; use the real path below
-echo "$USER ALL=(root) NOPASSWD: /usr/bin/docker ps -a --format {{json .}}" > /tmp/ubuntu-pulse.sudoers
+echo "$USER ALL=(root) NOPASSWD: /usr/bin/docker ps -a --format json" > /tmp/ubuntu-pulse.sudoers
 # Validate before installing: a broken file in /etc/sudoers.d can lock you out of sudo.
 sudo visudo -cf /tmp/ubuntu-pulse.sudoers \
   && sudo install -m 440 -o root -g root /tmp/ubuntu-pulse.sudoers /etc/sudoers.d/ubuntu-pulse
 rm /tmp/ubuntu-pulse.sudoers
-sudo -k; sudo -n docker ps -a --format '{{json .}}'   # must print JSON without asking for a password
+sudo -k; sudo -n docker ps -a --format json   # must print JSON without asking for a password
 ```
 
 Then set `DOCKER_SUDO: 1` in `ecosystem.config.cjs` and run

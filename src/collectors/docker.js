@@ -1,6 +1,6 @@
 import { run } from '../util.js';
 
-/** Parse `docker ps -a --format '{{json .}}'` output (one JSON object per line). */
+/** Parse `docker ps -a --format json` output (one JSON object per line). */
 export function parseDockerPs(text) {
   return text
     .split('\n')
@@ -16,7 +16,8 @@ export function parseDockerPs(text) {
 }
 
 // Must match the sudoers rule documented in the README exactly.
-const PS_ARGS = ['ps', '-a', '--format', '{{json .}}'];
+// `--format json` (Docker 23+) instead of '{{json .}}': no spaces or braces, so a sudoers rule matches it reliably.
+const PS_ARGS = ['ps', '-a', '--format', 'json'];
 
 /**
  * Without DOCKER_SUDO, docker is called directly (the user must be in the docker group).

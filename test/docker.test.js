@@ -15,8 +15,8 @@ test('parseDockerPs extracts state and health', () => {
 });
 
 test('dockerCommand uses sudo -n only when DOCKER_SUDO is enabled', () => {
-  assert.deepEqual(dockerCommand({}), ['docker', ['ps', '-a', '--format', '{{json .}}']]);
+  assert.deepEqual(dockerCommand({}), ['docker', ['ps', '-a', '--format', 'json']]);
   assert.deepEqual(dockerCommand({ DOCKER_SUDO: '0' })[0], 'docker');
-  assert.deepEqual(dockerCommand({ DOCKER_SUDO: '1' }), ['sudo', ['-n', 'docker', 'ps', '-a', '--format', '{{json .}}']]);
+  assert.deepEqual(dockerCommand({ DOCKER_SUDO: '1' }), ['sudo', ['-n', 'docker', 'ps', '-a', '--format', 'json']]);
   assert.deepEqual(dockerCommand({ DOCKER_SUDO: 'true' })[0], 'sudo');
 });
