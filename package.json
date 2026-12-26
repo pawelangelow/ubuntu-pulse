@@ -1,0 +1,16 @@
+{
+  "name": "ubuntu-server-info",
+  "version": "0.1.0",
+  "description": "Tiny agent that periodically samples host health (battery, CPU, memory, disk, network, SSH sessions) on an Ubuntu box.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "once": "node src/index.js --once",
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}
