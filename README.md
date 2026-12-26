@@ -20,9 +20,9 @@ them over a small read-only HTTP API.
 Each collector runs on its own: if one fails, the sample has
 `{ "error": "..." }` in its place and the others still report.
 
-Data comes from `/proc`, `/sys`, `who`, `ss`, `systemctl` and `docker`. No root
-is needed, but the user that runs the agent should be in the `docker` group
-to get container data.
+Data comes from `/proc`, `/sys`, `who`, `ss`, `systemctl` and `docker`. The
+agent runs as a normal user, without root. Docker data needs one extra step;
+see [Docker access](#docker-access).
 
 ## Requirements
 
@@ -63,8 +63,37 @@ Set these as environment variables (see `ecosystem.config.cjs`):
 | `HOST`             | `127.0.0.1` | HTTP bind address (use `0.0.0.0` to reach it from the LAN) |
 | `PORT`             | `9123`      | HTTP port |
 | `SSH_PORT`         | `22`        | Port counted for SSH TCP connections |
+| `DOCKER_SUDO`      | `0`         | `1` = run `docker ps` through `sudo -n` (see [Docker access](#docker-access)) |
 
 At the default 60 s interval, one sample is roughly 2–4 KB, so about 5 MB per day.
+
+## Docker access
+
+Listing containers requires access to the Docker daemon. There are two options:
+
+**A. A narrow sudo rule (recommended).** This lets the agent's user run only
+the read-only command the collector needs, without a password:
+
+```bash
+command -v docker        # usually /usr/bin/docker; use the real path below
+echo "$USER ALL=(root) NOPASSWD: /usr/bin/docker ps -a --format {{json .}}" > /tmp/ubuntu-pulse.sudoers
+# Validate before installing: a broken file in /etc/sudoers.d can lock you out of sudo.
+sudo visudo -cf /tmp/ubuntu-pulse.sudoers \
+  && sudo install -m 440 -o root -g root /tmp/ubuntu-pulse.sudoers /etc/sudoers.d/ubuntu-pulse
+rm /tmp/ubuntu-pulse.sudoers
+sudo -k; sudo -n docker ps -a --format '{{json .}}'   # must print JSON without asking for a password
+```
+
+Then set `DOCKER_SUDO: 1` in `ecosystem.config.cjs` and run
+`pm2 restart ubuntu-pulse --update-env`.
+
+**B. The `docker` group.** Run `sudo usermod -aG docker $USER`, log out and
+back in, then run `pm2 kill && pm2 start ecosystem.config.cjs` so pm2 picks up
+the new group. This is simpler, but the `docker` group is root-equivalent:
+anything running as that user can take over the machine.
+
+If neither is set up, the Docker card says so and the other collectors work
+as usual.
 
 ## HTTP API
 

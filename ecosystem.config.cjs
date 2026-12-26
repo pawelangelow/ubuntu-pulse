@@ -18,6 +18,7 @@ module.exports = {
         RETENTION_DAYS: 30,
         HOST: '0.0.0.0', // reachable from the LAN / Tailscale; do not port-forward this
         PORT: 9123,
+        DOCKER_SUDO: 0, // set to 1 after adding the sudoers rule from the README
       },
     },
   ],

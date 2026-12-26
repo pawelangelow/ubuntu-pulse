@@ -15,9 +15,30 @@ export function parseDockerPs(text) {
     }));
 }
 
+// Must match the sudoers rule documented in the README exactly.
+const PS_ARGS = ['ps', '-a', '--format', '{{json .}}'];
+
+/**
+ * Without DOCKER_SUDO, docker is called directly (the user must be in the docker group).
+ * With DOCKER_SUDO=1, it goes through `sudo -n` (never prompts), which needs a
+ * NOPASSWD sudoers rule for exactly this command.
+ */
+export function dockerCommand(env = process.env) {
+  const useSudo = ['1', 'true', 'yes'].includes(String(env.DOCKER_SUDO || '').toLowerCase());
+  return useSudo ? ['sudo', ['-n', 'docker', ...PS_ARGS]] : ['docker', PS_ARGS];
+}
+
 export async function collectDocker() {
-  const out = await run('docker', ['ps', '-a', '--format', '{{json .}}']);
-  if (out === null) return { available: false };
+  const [cmd, args] = dockerCommand();
+  const out = await run(cmd, args);
+  if (out === null) {
+    return {
+      available: false,
+      hint: cmd === 'sudo'
+        ? 'sudo -n docker failed: check the sudoers rule (see README)'
+        : 'docker not accessible: add the user to the docker group or set DOCKER_SUDO=1 (see README)',
+    };
+  }
 
   const containers = parseDockerPs(out);
   const count = (pred) => containers.filter(pred).length;

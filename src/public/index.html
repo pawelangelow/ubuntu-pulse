@@ -170,7 +170,7 @@ function sshCard(s) {
 
 function dockerCard(d) {
   if (failed(d)) return card('Docker', failed(d));
-  if (!d?.available) return card('Docker', '<span class="muted">Not available (is the user in the docker group?)</span>');
+  if (!d?.available) return card('Docker', `<span class="muted">Not available${d?.hint ? `: ${esc(d.hint)}` : ''}</span>`);
   const pill = (c) => {
     if (c.health === 'unhealthy' || c.state === 'restarting' || c.state === 'dead') return `<span class="pill bad">${esc(c.health === 'unhealthy' ? 'unhealthy' : c.state)}</span>`;
     if (c.state === 'running') return `<span class="pill ok">${esc(c.health || 'running')}</span>`;

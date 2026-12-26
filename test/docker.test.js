@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDockerPs } from '../src/collectors/docker.js';
+import { parseDockerPs, dockerCommand } from '../src/collectors/docker.js';
 
 test('parseDockerPs extracts state and health', () => {
   const text = [
@@ -12,4 +12,11 @@ test('parseDockerPs extracts state and health', () => {
     parseDockerPs(text).map((c) => [c.name, c.state, c.health]),
     [['web', 'running', 'healthy'], ['db', 'running', 'unhealthy'], ['old', 'exited', null]],
   );
+});
+
+test('dockerCommand uses sudo -n only when DOCKER_SUDO is enabled', () => {
+  assert.deepEqual(dockerCommand({}), ['docker', ['ps', '-a', '--format', '{{json .}}']]);
+  assert.deepEqual(dockerCommand({ DOCKER_SUDO: '0' })[0], 'docker');
+  assert.deepEqual(dockerCommand({ DOCKER_SUDO: '1' }), ['sudo', ['-n', 'docker', 'ps', '-a', '--format', '{{json .}}']]);
+  assert.deepEqual(dockerCommand({ DOCKER_SUDO: 'true' })[0], 'sudo');
 });
