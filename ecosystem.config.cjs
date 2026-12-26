@@ -1,0 +1,24 @@
+module.exports = {
+  apps: [
+    {
+      name: 'server-info',
+      script: 'src/index.js',
+      cwd: __dirname,
+      instances: 1,
+      exec_mode: 'fork',
+      autorestart: true,
+      max_restarts: 10,
+      restart_delay: 5000,
+      max_memory_restart: '150M',
+      time: true,
+      env: {
+        NODE_ENV: 'production',
+        INTERVAL_SECONDS: 60,
+        DATA_DIR: './data',
+        RETENTION_DAYS: 30,
+        HOST: '127.0.0.1',
+        PORT: 9123,
+      },
+    },
+  ],
+};
