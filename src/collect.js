@@ -5,6 +5,7 @@ import { collectDisk } from './collectors/disk.js';
 import { collectBattery } from './collectors/battery.js';
 import { collectNetwork } from './collectors/network.js';
 import { collectSsh } from './collectors/ssh.js';
+import { collectDocker } from './collectors/docker.js';
 
 /**
  * Each collector is isolated: one failing never prevents the others from reporting.
@@ -17,6 +18,7 @@ const collectors = {
   battery: collectBattery,
   network: collectNetwork,
   ssh: collectSsh,
+  docker: collectDocker,
 };
 
 export async function collectAll() {
