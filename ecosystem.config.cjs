@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: 'server-info',
+      name: 'ubuntu-pulse',
       script: 'src/index.js',
       cwd: __dirname,
       instances: 1,

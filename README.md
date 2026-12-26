@@ -1,4 +1,4 @@
-# ubuntu-server-info
+# ubuntu-pulse
 
 A small, dependency-free Node.js agent that samples host health on an Ubuntu
 server (laptop) every N seconds, stores the samples as JSON lines, and serves
@@ -32,8 +32,8 @@ to get container data.
 ## Run with pm2
 
 ```bash
-git clone <this repo> ~/ubuntu-server-info
-cd ~/ubuntu-server-info
+git clone git@github.com:pawelangelow/ubuntu-pulse.git ~/ubuntu-pulse
+cd ~/ubuntu-pulse
 npm run once                        # print one sample and exit, to check that collectors work
 pm2 start ecosystem.config.cjs
 pm2 save                            # remember the process list
@@ -43,8 +43,8 @@ pm2 startup                         # once per machine: start pm2 on boot (follo
 Useful commands:
 
 ```bash
-pm2 logs server-info                # one summary line per sample
-pm2 restart server-info --update-env
+pm2 logs ubuntu-pulse               # one summary line per sample
+pm2 restart ubuntu-pulse --update-env
 ```
 
 Why pm2 and not Docker: the agent needs to see the host's battery, logins,

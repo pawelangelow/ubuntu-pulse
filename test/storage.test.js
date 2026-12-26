@@ -6,7 +6,7 @@ import path from 'node:path';
 import { Storage } from '../src/storage.js';
 
 test('append, range across days, and prune', async () => {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'usi-'));
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'ubuntu-pulse-'));
   try {
     const s = new Storage({ dataDir: dir, retentionDays: 7 });
     await s.init();

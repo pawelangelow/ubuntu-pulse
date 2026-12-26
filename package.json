@@ -1,5 +1,5 @@
 {
-  "name": "ubuntu-server-info",
+  "name": "ubuntu-pulse",
   "version": "0.1.0",
   "description": "Tiny agent that periodically samples host health (battery, CPU, memory, disk, network, SSH sessions) on an Ubuntu box.",
   "type": "module",
