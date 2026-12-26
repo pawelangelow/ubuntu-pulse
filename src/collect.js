@@ -1,10 +1,12 @@
 import { collectSystem } from './collectors/system.js';
+import { collectCpu } from './collectors/cpu.js';
 
 /**
  * Each collector is isolated: one failing never prevents the others from reporting.
  */
 const collectors = {
   system: collectSystem,
+  cpu: collectCpu,
 };
 
 export async function collectAll() {
